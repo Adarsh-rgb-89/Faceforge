@@ -1,0 +1,41 @@
+services:
+  faceforge-web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - INFERENCE_BACKEND_URL=http://faceforge-gpu:8000
+      - INFERENCE_API_KEY=${INFERENCE_API_KEY:-}
+      - ALLOW_LOCAL_INFERENCE=true
+      - MAX_UPLOAD_MB=${MAX_UPLOAD_MB:-250}
+      - TEMP_FILE_TTL_MINUTES=${TEMP_FILE_TTL_MINUTES:-30}
+    depends_on:
+      - faceforge-gpu
+    restart: unless-stopped
+
+  faceforge-gpu:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - MODELS_DIR=/models
+      - TEMP_DIR=/tmp/faceforge-jobs
+      - INFERENCE_API_KEY=${INFERENCE_API_KEY:-}
+      - CORS_ORIGINS=http://localhost:3000
+      - ENABLE_NSFW_SCREENING=true
+    volumes:
+      - ./models:/models
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped

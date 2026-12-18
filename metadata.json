@@ -1,0 +1,10 @@
+{
+  "name": "FaceForge AI",
+  "description": "Open-source, mobile-first AI video face-swap studio powered by replaceable GPU inference backends.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
